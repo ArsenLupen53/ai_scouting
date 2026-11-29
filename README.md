@@ -13,6 +13,7 @@ Hiçbir dış API veya dil modeli kullanmaz.
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Colab](https://img.shields.io/badge/Google%20Colab-F9AB00?logo=googlecolab&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/Lisans-MIT-yellow.svg)](LICENSE)
 
 <img src="docs/kesif.png" alt="Oyuncu keşif ekranı" width="900">
 
@@ -33,6 +34,7 @@ Hiçbir dış API veya dil modeli kullanmaz.
 - [Proje yapısı](#proje-yapısı)
 - [Sık karşılaşılan sorunlar](#sık-karşılaşılan-sorunlar)
 - [Sınırlar](#sınırlar)
+- [Lisans](#lisans)
 
 ## Özellikler
 
@@ -286,3 +288,11 @@ Fotoğraflar doğrudan Transfermarkt'tan yüklenir. Engellendiğinde arayüz oto
 
 - Veri: [dcaribou/transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets)
 - Kaynak: [Transfermarkt](https://www.transfermarkt.com)
+
+## Lisans
+
+Bu proje [MIT lisansı](LICENSE) ile dağıtılır.
+
+Lisans sadece bu repodaki **kodu** kapsar. Kullanılan veri seti ve oyuncu fotoğrafları kendi kaynaklarının
+([transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets), [Transfermarkt](https://www.transfermarkt.com))
+kullanım koşullarına tabidir.
