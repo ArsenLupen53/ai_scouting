@@ -57,15 +57,30 @@ def format_feature_value(feat: str, v):
     return f"{v:,.0f}".replace(",", ".")
 
 
-def drivers(contrib_json, labels: dict) -> list[dict]:
-    """Model katkılarını okunur hale getirir. effect: tahmini yaklaşık yüzde kaç değiştirdiği."""
+def drivers(contrib_json, labels: dict, value_names: dict | None = None) -> list[dict]:
+    """Model katkılarını okunur hale getirir. effect: tahmini yaklaşık yüzde kaç değiştirdiği.
+    value_names: kategorik kodların görünen adları, ör. {"league": {"TR1": "Süper Lig"}}."""
     if not isinstance(contrib_json, str):
         return []
+    value_names = value_names or {}
     out = []
     for feat, c, val in json.loads(contrib_json):
-        out.append({"feature": feat, "label": labels.get(feat, feat), "value": format_feature_value(feat, val),
+        shown = value_names.get(feat, {}).get(val, val) if isinstance(val, str) else val
+        out.append({"feature": feat, "label": labels.get(feat, feat), "value": format_feature_value(feat, shown),
                     "effect": round(math.exp(c) - 1, 4)})
     return out
+
+
+def _lower(label: str) -> str:
+    """Cümle içi küçük harf: Türkçe İ/I kuralına uyar, 'CM', 'G+A' gibi kısaltmalara dokunmaz."""
+    words = label.split(" ")
+    out = []
+    for w in words:
+        if len(w) > 1 and sum(c.isupper() for c in w) > 1:
+            out.append(w)  # kısaltma
+        else:
+            out.append(w.replace("İ", "i").replace("I", "ı").lower())
+    return " ".join(out)
 
 
 def _join(items: list[str]) -> str:
@@ -84,7 +99,7 @@ def build_report(p: pd.Series, percentiles: list[dict], fair: list[dict], growth
     # --- Özet ---
     age = p.get("age")
     first = (f"{p['name']}, {age:.0f} yaşında, {p['club_name']} ({p['league_name']}) forması giyen "
-             f"{FOOT.get(p.get('foot'), '')} {str(p.get('role_label') or '').lower()}.").replace("  ", " ")
+             f"{FOOT.get(p.get('foot'), '')} {_lower(str(p.get('role_label') or ''))}.").replace("  ", " ")
     second = (f"{season_label} sezonunda {int(p['apps'])} lig maçında {int(p['minutes'])} dakika oynadı "
               f"(süre payı {pct(p['minutes_share'])}), {int(p['goals'])} gol ve {int(p['assists'])} asist üretti.")
     sections.append({"title": "Özet", "paragraphs": [first, second]})
@@ -122,8 +137,9 @@ def build_report(p: pd.Series, percentiles: list[dict], fair: list[dict], growth
     valid = [m for m in percentiles if m.get("pct") is not None]
     strong = sorted([m for m in valid if m["pct"] >= STRONG], key=lambda m: -m["pct"])
     weak = sorted([m for m in valid if m["pct"] <= WEAK], key=lambda m: m["pct"])
-    pool = (f"Karşılaştırma havuzu: Top 5 ligde en az {meta.get('pool_min_minutes', 900)} dakika oynamış "
-            f"{str(p.get('role_label') or '').lower()} oyuncular ({int(p.get('pool_size') or 0)} kişi).")
+    n_leagues = len(meta.get("leagues", {})) or 1
+    pool = (f"Karşılaştırma havuzu: veri setindeki {n_leagues} ligde en az {meta.get('pool_min_minutes', 900)} dakika oynamış "
+            f"{_lower(str(p.get('role_label') or ''))} oyuncular ({int(p.get('pool_size') or 0)} kişi).")
     if strong:
         sections.append({"title": "Güçlü yönler", "paragraphs": [pool], "bullets": [
             f"{m['label']}: üst %{max(1, round(100 - m['pct']))} dilimde" for m in strong[:5]]})
@@ -148,8 +164,8 @@ def build_report(p: pd.Series, percentiles: list[dict], fair: list[dict], growth
     if _isnum(p.get("value_12m_pred")):
         g = p["growth_12m_pct"]
         val.append(f"12 ay sonrası için model tahmini: {money(p['value_12m_pred'])} ({pct(g, signed=True)}).")
-        ups = [d["label"].lower() for d in growth if d["effect"] > 0.02][:3]
-        downs = [d["label"].lower() for d in growth if d["effect"] < -0.02][:3]
+        ups = [_lower(d["label"]) for d in growth if d["effect"] > 0.02][:3]
+        downs = [_lower(d["label"]) for d in growth if d["effect"] < -0.02][:3]
         if ups:
             val.append("Tahmini yukarı çeken etkenler: " + _join(ups) + ".")
         if downs:
@@ -164,9 +180,9 @@ def build_report(p: pd.Series, percentiles: list[dict], fair: list[dict], growth
     # --- Potansiyel ---
     if _isnum(p.get("potential_score")):
         s = p["potential_score"]
-        txt = [f"Potansiyel skoru **{s:.0f}/100** ({int(meta.get('potential_max_age', 23))} yaş altı Top 5 lig oyuncuları içinde). "
+        txt = [f"Potansiyel skoru **{s:.0f}/100** ({int(meta.get('potential_max_age', 23))} yaş altı oyuncular içinde, {len(meta.get('leagues', {}))} lig). "
                f"Önümüzdeki 2 yıl için beklenen zirve değer: {money(p['peak_2y_pred'])}."]
-        ups = [d["label"].lower() for d in potential if d["effect"] > 0.02][:3]
+        ups = [_lower(d["label"]) for d in potential if d["effect"] > 0.02][:3]
         if ups:
             txt.append("Potansiyeli besleyen etkenler: " + _join(ups) + ".")
         sections.append({"title": "Potansiyel", "paragraphs": txt})

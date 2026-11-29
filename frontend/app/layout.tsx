@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AI Scouting",
-  description: "Top 5 lig için yapay zeka destekli oyuncu keşfi",
+  description: "Top 5 lig ve Süper Lig için yapay zeka destekli oyuncu keşfi",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="brand">
               <span className="brand-dot" /> AI Scouting
             </Link>
-            <span className="muted small">Top 5 lig · Transfermarkt açık verisi · kendi eğittiğimiz modeller</span>
+            <span className="muted small">Top 5 lig + Süper Lig · Transfermarkt açık verisi · kendi eğittiğimiz modeller</span>
           </div>
         </header>
         <main>

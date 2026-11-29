@@ -54,10 +54,12 @@ def player(player_id: int):
     if p is None:
         raise HTTPException(404, "Oyuncu bulunamadı")
     labels = store.feature_labels
+    names = {"league": store.meta.get("leagues", {}), "role": store.meta.get("roles", {}),
+             "foot": {"right": "Sağ", "left": "Sol", "both": "İki ayak"}}
     percentiles = json.loads(p["percentiles"])
-    fair = drivers(p.get("fair_value_contrib"), labels)
-    growth = drivers(p.get("value_12m_contrib"), labels)
-    potential = drivers(p.get("potential_contrib"), labels)
+    fair = drivers(p.get("fair_value_contrib"), labels, names)
+    growth = drivers(p.get("value_12m_contrib"), labels, names)
+    potential = drivers(p.get("potential_contrib"), labels, names)
     detail_cols = [c for c in p.index if not c.endswith("_contrib") and c != "percentiles"]
     return {
         "player": row_dict(p, detail_cols),

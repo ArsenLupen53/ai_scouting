@@ -132,7 +132,7 @@ export default function PlayerPage() {
       </div>
 
       <section className="card">
-        <h2>Sezon geçmişi (Top 5 lig)</h2>
+        <h2>Sezon geçmişi (lig)</h2>
         <div className="table-wrap">
           <table>
             <thead>

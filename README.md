@@ -2,7 +2,7 @@
 
 # ⚽ AI Scouting
 
-**Top 5 Avrupa ligi için yapay zeka destekli futbolcu scouting platformu**
+**Top 5 Avrupa ligi ve Trendyol Süper Lig için yapay zeka destekli futbolcu scouting platformu**
 
 Açık veriden eğitilmiş modellerle oyuncuların **adil değerini**, **12 ay sonraki piyasa değerini** ve **potansiyelini** tahmin eder,
 **benzer oyuncuları** bulur ve her oyuncu için **Türkçe scout raporu** yazar.
@@ -82,6 +82,22 @@ Colab sonunda tek bir zip dosyası üretir. Lokaldeki uygulama sadece bu dosyala
 (Kaggle: [`davidcariboo/player-scores`](https://www.kaggle.com/datasets/davidcariboo/player-scores)).
 Veri seti 2012/13 sezonundan beri maçları, ilk 11'leri, maç olaylarını (gol tipi, asist tipi, oyuncu değişikliği) ve piyasa değeri geçmişini içerir.
 
+**Kapsanan ligler (6):** 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League · 🇪🇸 LaLiga · 🇮🇹 Serie A · 🇩🇪 Bundesliga · 🇫🇷 Ligue 1 · 🇹🇷 Süper Lig
+(son sezonda toplam 3.229 oyuncu, bunların 556'sı Süper Lig'de)
+
+<details>
+<summary><b>Başka bir lig eklemek</b></summary>
+
+`notebooks/01_veri_hazirlama.ipynb` içindeki `LEAGUES` sözlüğüne ligin Transfermarkt kodunu ekle ve üç notebook'u tekrar çalıştır.
+Arayüz ve rapor yeni ligi otomatik olarak tanır. Kodlar veri setindeki `competitions.csv` dosyasında
+(ör. `NL1` Eredivisie, `PO1` Liga Portugal, `BE1` Jupiler Pro League).
+
+```python
+LEAGUES = {"GB1": "Premier League", "ES1": "LaLiga", "IT1": "Serie A", "L1": "Bundesliga", "FR1": "Ligue 1",
+           "TR1": "Süper Lig", "NL1": "Eredivisie"}
+```
+</details>
+
 ## Hızlı başlangıç
 
 ### Gereksinimler
@@ -122,7 +138,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-`Veri yüklendi: 2684 oyuncu, sezon 2025` satırını görürsen backend hazır. API dokümantasyonu: http://localhost:8000/docs
+`Veri yüklendi: 3229 oyuncu, sezon 2025` satırını görürsen backend hazır. API dokümantasyonu: http://localhost:8000/docs
 
 ### 3. Frontend'i çalıştır
 
@@ -146,9 +162,9 @@ son sezonlarda test edilir. Böylece gelecekten bilgi sızmaz. Sonra modeller t�
 
 | Model | Ne tahmin ediyor? | Medyan hata | Baz çizgi | Spearman |
 |---|---|---|---|---|
-| **Adil değer** | Değer bilgisi *olmadan*, sadece saha verisiyle güncel piyasa değeri | **%38** | %71 (lig+rol medyanı) | 0,90 |
-| **12 ay değer** | 1 yıl sonraki piyasa değeri | **%25** | %33 (değer aynı kalır) | 0,92 |
-| **Potansiyel** | 23 yaş altı için sonraki 2 yılın zirve değeri | %42 | %40 (bugünkü değer) | 0,82 |
+| **Adil değer** | Değer bilgisi *olmadan*, sadece saha verisiyle güncel piyasa değeri | **%39** | %71 (lig+rol medyanı) | 0,92 |
+| **12 ay değer** | 1 yıl sonraki piyasa değeri | **%25** | %36 (değer aynı kalır) | 0,93 |
+| **Potansiyel** | 23 yaş altı için sonraki 2 yılın zirve değeri | %42 | %40 (bugünkü değer) | 0,84 |
 
 <sub>Test sezonları: adil değer 2024/25–2025/26, 12 ay değer 2023/24–2024/25, potansiyel 2022/23–2023/24. Veri kesiti: Haziran 2026.</sub>
 
@@ -163,7 +179,7 @@ son sezonlarda test edilir. Böylece gelecekten bilgi sızmaz. Sonra modeller t�
 - **Asist tipi:** pas, orta, korner, kazandırılan penaltı
 - **Pozisyon dağılımı:** 13 pozisyonda oynama oranı (kadro verisinden)
 - **Takım gücü:** maç başı puan, averaj, lig sırası
-- **Tecrübe:** Avrupa kupası / Şampiyonlar Ligi dakikası, Top 5 kariyer dakikası
+- **Tecrübe:** Avrupa kupası / Şampiyonlar Ligi dakikası, lig kariyeri dakikası
 - **Trend:** önceki sezona göre süre payı ve G+A değişimi
 - **Disiplin ve sağlık:** kart oranı, sakatlıkla oyundan çıkma
 - **Değer** (sadece 12 ay ve potansiyel modellerinde): güncel değer, 1 yıl önceki değer, kariyer zirvesi
@@ -208,13 +224,13 @@ Backend çalışırken interaktif dokümantasyon: **http://localhost:8000/docs**
 | `GET /api/players/{id}` | Detay: istatistikler, yüzdelikler, model açıklamaları, scout raporu, geçmiş |
 | `GET /api/players/{id}/similar` | Benzer oyuncular |
 
-**`/api/players` parametreleri:** `q`, `league` (`GB1,ES1,IT1,L1,FR1`), `role` (`GK,CB,FB,CM,AM,W,ST`), `age_min`, `age_max`,
+**`/api/players` parametreleri:** `q`, `league` (`GB1,ES1,IT1,L1,FR1,TR1`), `role` (`GK,CB,FB,CM,AM,W,ST`), `age_min`, `age_max`,
 `value_min`, `value_max`, `min_minutes`, `sort` (`value`, `potential`, `growth`, `undervalued`, `fair_value`, `ga_p90`, `minutes`, `age`, `name`),
 `order` (`asc`/`desc`), `limit`, `offset`
 
 ```bash
-# Premier League'de 21 yaş altı en yüksek potansiyelli 5 oyuncu
-curl "http://localhost:8000/api/players?league=GB1&age_max=21&sort=potential&limit=5"
+# Süper Lig'de 23 yaş altı en yüksek potansiyelli 5 oyuncu
+curl "http://localhost:8000/api/players?league=TR1&age_max=23&sort=potential&limit=5"
 
 # Bir oyuncuya benzeyen, 23 yaş altı ve 30 M€ altı oyuncular
 curl "http://localhost:8000/api/players/937958/similar?age_max=23&value_max=30000000"
@@ -280,6 +296,8 @@ Fotoğraflar doğrudan Transfermarkt'tan yüklenir. Engellendiğinde arayüz oto
 - **Detaylı olay verisi yok:** Transfermarkt verisinde xG, pas, top kazanma ve pres metrikleri bulunmuyor (FBref de bunları Ocak 2026'da kaldırdı).
   Modeller gol, asist, gol/asist tipi, pozisyon, süre, takım gücü ve değer verisine dayanıyor. Bu yüzden özellikle
   savunma oyuncuları ve kaleciler için profil sınırlı.
+- **Lig seviyesi yüzdeliklerde dikkate alınmıyor:** yüzdelik dilimler 6 ligin ortak havuzunda hesaplanır. Süper Lig'deki 0,5 gol/90,
+  Premier League'deki 0,5 gol/90 ile aynı sayılır. Değer modelleri ise ligi özellik olarak kullandığı için bu farkı hesaba katar.
 - **Hedef, Transfermarkt değeridir:** gerçek transfer bedeli değil, topluluk tahminidir.
 - **Veri kesiti:** kullanılan veri seti 6 Temmuz 2026 tarihli ve şu an güncellenmiyor.
 - Bu proje bir karar destek aracıdır. Canlı izleme ve video analizinin yerini tutmaz.

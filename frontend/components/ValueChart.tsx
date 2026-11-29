@@ -60,7 +60,7 @@ export default function ValueChart({ points, forecast }: { points: Point[]; fore
           <>
             <line x1={x(last.t)} y1={y(last.v)} x2={x(fc.t)} y2={y(fc.v)} stroke="var(--series-1)" strokeWidth={2} strokeDasharray="4 4" />
             <circle cx={x(fc.t)} cy={y(fc.v)} r={4} fill="var(--surface)" stroke="var(--series-1)" strokeWidth={2} />
-            <text x={x(fc.t)} y={y(fc.v) - 10} textAnchor="end" fontSize="11" fill="var(--text-2)">Tahmin {money(fc.v)}</text>
+            <text x={x(fc.t)} y={fc.v < last.v ? y(fc.v) + 20 : y(fc.v) - 10} textAnchor="end" fontSize="11" fill="var(--text-2)">Tahmin {money(fc.v)}</text>
           </>
         )}
         <circle cx={x(last.t)} cy={y(last.v)} r={4} fill="var(--series-1)" stroke="var(--surface)" strokeWidth={2} />
